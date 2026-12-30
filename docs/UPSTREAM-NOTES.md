@@ -4,11 +4,32 @@ Facts collected from `brunostjohn/ios-on-switch-lmao` on 2026-12-30.
 
 ## Repository state
 - Repo: <https://github.com/brunostjohn/ios-on-switch-lmao>
-- Docs site: <https://ios-on-switch-lmao.brunostjohn.com>
-  (the docs source is in `docs/*.mdx` in the repo; the site was unreachable
-  from our network on 2026-12-30, so we read the repo copy)
+- Docs site: <https://ios-on-switch.brunostjohn.com> (the older
+  `ios-on-switch-lmao.brunostjohn.com` was unreachable on 2026-12-30; the
+  live site is built from newer code not yet published on GitHub)
 - Upstream HEAD at clone time: `ba7e0fb0` (2026-12-09)
   "SwitchJoyCon/BT: fix left rail BT reconnect loop and Home wake from SC7"
+- **The public repo is behind the live docs** (checked 2026-12-30 by subagent).
+  The live docs say:
+  - "This port was built on the Switch OLED; the V1, V2, and Lite are in beta."
+  - "The same build detects V1, V2, Lite, and OLED at boot. Development happens
+    on the Switch OLED, so expect rougher edges on other models. Switch Lite has
+    no TV output."
+  - A `SwitchBoard` driver is listed.
+  - The public `main` has no `SwitchBoard` driver or Hoag/Lite/V2 code yet, and
+    no releases/tags. The docs download link
+    (`releases/latest/download/Switch-iPadOS-Installer-macos-universal.app.zip`)
+    returns 404.
+- Bruno St John's X posts (@brunostjohn, retrieved via fxtwitter API):
+  - 2026-12-28 15:06 UTC — <https://x.com/brunostjohn/status/2137565981169918007>:
+    "bought a switch lite for 20 bucks. some kid literally broke it in half.
+    did some board level repair on it, replaced the casing, and modchipped it.
+    now it happily boots. all this to run ipados on it."
+  - 2026-12-29 19:42 UTC — <https://x.com/brunostjohn/status/2137997780715217289>:
+    "well that almost works" (photo shows the Lite on stock Horizon OS setup screen).
+  - 2026-12-28 17:36 UTC — reply on V1 support:
+    <https://x.com/brunostjohn/status/2137603556433682785>: "idk we'll see depends on the vibes"
+  - No per-driver detail was posted.
 - License: **GPL-2.0-only** (project code); upstream code keeps its own licences
 - Stars/forks at check: 139 ★, 36 forks
 - Releases: **none published** (no release assets, only source zips)

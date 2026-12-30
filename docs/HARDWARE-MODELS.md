@@ -8,6 +8,28 @@ differences to the actual code so the ports have concrete starting points.
 > Everything below was read from upstream commit `ba7e0fb0`. Line numbers
 > are from that commit — verify with `grep` if upstream moved.
 
+## Latest upstream status (checked 2026-12-30)
+
+- Upstream's **live docs** now say: *"This port was built on the Switch OLED;
+  the V1, V2, and Lite are in beta."* and *"The same build detects V1, V2,
+  Lite, and OLED at boot… Switch Lite has no TV output."*
+  The public GitHub `main` at `ba7e0fb0` is **behind** those docs (no
+  `SwitchBoard` driver, no V2/Lite code yet).
+- Bruno's X post on 2026-12-29: *"well that almost works"* with a photo of the
+  Switch Lite on the stock Horizon OS welcome screen — so the Lite boots but
+  iPadOS wasn't showing yet.
+- **Third-party Lite bring-up fork** (not Bruno's, unverified):
+  <https://github.com/dimadibil1337-a11y/ios-on-switch-lite>,
+  branch `lite-bringup` (`LITE-BRINGUP.md`). It reports:
+  - Lite panel: InnoLux `2J055IA-27A`, panel ID `0x1020`, 5.5″ 720×1280,
+    267 PPI (PWM0 backlight; no OLED DSI commands)
+  - ADT board profile `nvidia,vali` / `nintendo,hoag`, SKU 2
+  - Hoag thermal profile from VALI DTB sensor coefficients
+  - Skips OLED PMIC/charger programming on Hoag
+    ("Hoag charger policy not yet qualified")
+  - Loader stopped deliberately before executing XNU; host-only validation,
+    CI failed. Not usable yet.
+
 ## What the three models share
 
 | | OLED | V2 | Lite |

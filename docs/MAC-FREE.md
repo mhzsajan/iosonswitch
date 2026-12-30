@@ -124,6 +124,18 @@ themselves. But the *build machine* does not have to be a physical Mac.
   Apple's license restricts macOS virtualisation to Apple hardware.
 - **Borrow the MacBook once:** build the image, copy `out/sd` to the card. This
   is the planned first milestone.
+- **Old MacBook A1278 (13″ unibody 2009–2012) with OpenCore Legacy Patcher:**
+  **not suitable.** Even though OCLP can put macOS Tahoe 26 on the Mid-2012
+  MacBookPro9,2, Apple's Xcode 27 release notes state:
+  *"Xcode 27 will only install and run on Apple silicon Macs"* and
+  *"Xcode 27 requires a Mac running macOS Tahoe 26.6 or later."*
+  The pinned toolchain (Xcode 27.2, iPhoneOS 27.2 SDK, Apple clang 21) therefore
+  cannot run on any Intel Mac. The last Intel Xcode is 26.6 (iOS 26.5 SDK),
+  and upstream's kernel tables reference `iPhoneOS27.2.sdk` paths. The
+  `SWITCH_ALLOW_UNPINNED_XCODE=1` escape hatch lets you select another Xcode
+  but does not supply the 27.2 SDK. (For reference: a 13″ A1278 is a
+  MacBookPro9,2/Mid-2012 for Ivy Bridge models; Apple caps it at macOS
+  Catalina 10.15.7; OCLP supports Big Sur → Tahoe 26.)
 
 ### Option 2: port the image builder to Linux (the real fix)
 Replace the macOS-only tools in `tools/install/` with Linux equivalents and

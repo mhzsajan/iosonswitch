@@ -2,6 +2,84 @@
 
 Facts collected from `brunostjohn/ios-on-switch-lmao` on 2026-12-30.
 
+## Live site vs public repo (checked 2026-12-30)
+
+The live site is now at <https://ios-on-switch.brunostjohn.com/> (the
+README's old `ios-on-switch-lmao.brunostjohn.com` link redirects there).
+**The live site is built from newer, unpublished code** and differs a lot
+from the public `main` (`ba7e0fb0`):
+
+### Download links on the site (all currently 404)
+The installation page offers five downloads, all under
+`https://github.com/brunostjohn/ios-on-switch-lmao/releases/latest/download/`:
+
+| Label | File |
+|---|---|
+| macOS (Universal) | `Switch-iPadOS-Installer-macos-universal.app.zip` |
+| Windows (x64) | `switch-ios-installer-windows-x86_64.exe` |
+| Windows (ARM64) | `switch-ios-installer-windows-arm64.exe` |
+| Linux (x86_64) | `Switch-iPadOS-Installer-linux-x86_64.AppImage` |
+| Linux (ARM64) | `Switch-iPadOS-Installer-linux-arm64.AppImage` |
+
+We checked each URL on 2026-12-30: **all return HTTP 404**, because the
+GitHub repo has **no releases at all** (`/releases` API returns `[]`).
+The site's JS builds the URLs from `releases/latest/download` + filename,
+and those exact filenames are what PR #2's `release/write_release_manifest.py`
+and `release-assets.yml` would attach. So the links are placeholders for
+a release that hasn't been published yet (the installer exists only as
+PR #2 draft code).
+
+### What the site says now
+- Installation page intro: *"Install iPadOS 27 or 17 onto an existing hekate
+  microSD card from **macOS, Windows, or Linux**. Your Switch games,
+  Atmosphere, emuMMC, and L4T Linux stay untouched."*
+- Requirements:
+  - *"A modded Nintendo Switch that already boots hekate. Built on the
+    Switch OLED; the V1, V2, and Lite are in beta."*
+  - *"A microSD card with hekate installed and at least **16 GiB** free for
+    iPadOS (32 GiB or more recommended; SD 6.0 DDR200 cards give the best
+    speed)."*
+  - *"A macOS, Windows, or Linux computer with an SD card reader, around
+    **25 GiB** of temporary disk space, and an internet connection to
+    download iPadOS straight from Apple."*
+- Desktop app steps: choose Switch model (shows `Model · HEG-001`), modchip
+  (`hekate`), card (`disk4`), iPadOS 27 (`24B119`) or iPadOS 17 (`21H461`),
+  partition size slider (`16G` to `256G`), confirm device ID, then write.
+  The computer *"downloads the official IPSW from Apple, pulls Switch wireless
+  and USB firmware (reusing Switchroot files from your card if present),
+  translates arm64e code, and prebuilds the Maxwell shader cache before
+  writing the sealed APFS partition."*
+- CLI (`switch-ios-installer`):
+  - `switch-ios-installer cards list --json`
+  - `switch-ios-installer plan --mode partition-and-install --card disk4 --build 24B119 --ios-size 64G --json`
+  - `switch-ios-installer install --mode partition-and-install --card disk4 --build 24B119 --ios-size 64G --plan-hash <plan_hash> --dry-run --json`
+  - `switch-ios-installer install ... --confirm-device disk4 --plan-hash <plan_hash> --yes --stream`
+  - `switch-ios-installer plan --card disk4 --resume --json` / `resume ...`
+  - `switch-ios-installer skill` and `describe --json` for agents; session
+    attach/watch over local IPC
+- Updating: recreates the APFS container and wipes data inside iPadOS.
+- What works page now reports: **20 Working, 15 Beta, 3 Not yet, 1 Not
+  supported**, including:
+  - *Dock and TV output* → **Beta** (was "Not yet" in public main)
+  - *iCloud, App Store, Apple Music, and Apple TV* → **Working** (public main
+    said out of scope)
+  - *Safari JIT*, *Passcode and passkeys*, *USB 3 accessories* → **Working**
+  - *Switch V1, V2, and Lite* → **Beta**
+  - *AirDrop and location* → **Beta**
+  - *In-place updates* → **Not yet**
+  - *iMessage and FaceTime* → **Not supported**
+
+### Where that newer code lives
+PR #2 (`install/creator`, by the author) contains a **Rust rewrite of the
+installer** with native APFS format/seal/write and GPT/FAT32/exFAT handling
+(604 `.rs` files under `install/`, e.g. `install/apfs_format`,
+`install/apfs_seal`, `install/apfs_write`, `install/partition`,
+`install/installer/src`), cross-compiled for macOS/Windows/Linux
+(`bazel/desktop/defs.bzl`). macOS commands appear only in test/cross-check
+shell scripts (e.g. `install/apfs_seal/seal_fixture_test.sh`). This is
+exactly the Mac-free installer the live docs describe, but it is still a
+draft with failing CI and no published binaries.
+
 ## Repository state
 - Repo: <https://github.com/brunostjohn/ios-on-switch-lmao>
 - Docs site: <https://ios-on-switch.brunostjohn.com> (the older

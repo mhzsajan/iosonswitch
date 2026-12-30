@@ -10,6 +10,15 @@ Reworked from upstream's
 > can wipe it. This process writes partitions and erases the chosen
 > partition on the Switch.
 
+> 📌 **Newer upstream docs (2026-12-30):** the live site
+> <https://ios-on-switch.brunostjohn.com/installation> now says: min
+> **16 GiB** free for iPadOS (32 GiB+ recommended), **25 GiB** temporary disk
+> space, supports **iPadOS 27 (24B119)** and **iPadOS 17 (21H461)**, and
+> offers a cross-platform `switch-ios-installer` for **macOS, Windows and
+> Linux**. That installer's download links return **404** for now (no release
+> published), so this guide is based on the public code at `ba7e0fb0`
+> (Mac + Bazelisk flow).
+
 ---
 
 ## What you need

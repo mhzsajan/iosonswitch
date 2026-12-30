@@ -16,11 +16,12 @@ an investigation into **removing the Mac + Switch-OLED-only restrictions**.
 | Item | State |
 |---|---|
 | Upstream version tracked | `ba7e0fb0` (2026-12-09) — [brunostjohn/ios-on-switch-lmao](https://github.com/brunostjohn/ios-on-switch-lmao) |
+| Live upstream docs | <https://ios-on-switch.brunostjohn.com/> — newer than public `main` (says V1/V2/Lite beta, macOS/Windows/Linux installer; download links currently 404) |
 | Switch OLED | ✅ Supported by upstream |
-| Switch V2 (Mariko) | 🚧 Planned — see [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md) |
-| Switch Lite | 🚧 Planned — see [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md) |
-| Building without a Mac | 🚧 Planned — see [docs/MAC-FREE.md](docs/MAC-FREE.md) |
-| Dock/TV (HDMI) output | 🧪 Driver exists (`drivers/SwitchDisplayPort`), upstream pending — see [docs/HDMI-OUTPUT.md](docs/HDMI-OUTPUT.md) |
+| Switch V2 (Mariko) | 🧪 Upstream live docs: “in beta” — see [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md) |
+| Switch Lite | 🧪 Upstream live docs: “in beta”, no TV output — see [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md) |
+| Building without a Mac | 🚧 Planned — cross-platform Rust installer exists only in upstream PR #2 (draft, no releases) — see [docs/MAC-FREE.md](docs/MAC-FREE.md) |
+| Dock/TV (HDMI) output | 🧪 Kernel driver exists (`drivers/SwitchDisplayPort`), upstream live docs list it as **Beta** — see [docs/HDMI-OUTPUT.md](docs/HDMI-OUTPUT.md) |
 | Prepped hardware | Switch OLED + V2 + Lite (modded), 128 GB SanDisk A1 microSD cards |
 
 ## Start here

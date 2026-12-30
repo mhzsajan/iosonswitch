@@ -82,6 +82,29 @@ There are **three** separate Mac-only dependencies in the build:
   the Mac write the card directly (`--copy-to-card`, `--direct`). Copying the
   `out/sd` folder to the card can be done from any OS.
 
+## Can we build the image once and share it like a Linux ISO?
+
+**Technically yes, legally no (for public sharing).**
+
+- Technically the image is portable: `//:image` produces
+  `out/sd/switchroot/ios/IOS17.SII.*` plus the boot files, and the container
+  is composed for a 1 TiB APFS container. On the Switch, `install-ios.bin`
+  (or `--direct` from the host) uses `apfs_tool` to fit the container to
+  whatever iOS partition size the card has (minimum = highest used block +
+  4 GiB, never below 16 GiB). So one build works across OLED consoles with
+  different card partition sizes.
+- **But the image contains Apple's iPadOS** (system volume, binaries,
+  cryptexes from Apple's IPSW), which is Apple's copyrighted software.
+  Apple's licence does not allow redistributing it. Upstream deliberately
+  never publishes such an image: *"The release carries nothing of Apple's:
+  the IPSW is downloaded and assembled only on your Mac."* GitHub Releases
+  and the project's assets are project code only.
+- Practical answer: don't host or share the built image. Each user must
+  generate the image on their own computer (the computer downloads the
+  official IPSW from Apple directly). That is why removing the Mac requirement
+  (so everyone can build with the Windows/Linux/macOS installer) is the right
+  route instead of sharing an image.
+
 ## What upstream has already tried: PR #2
 
 **PR #2 (OPEN, draft, by the author):** "Desktop cross-platform iPadOS installer
@@ -101,6 +124,20 @@ There are **three** separate Mac-only dependencies in the build:
 
 So PR #2 gives a nicer cross-platform *client* but **does not yet make the
 image build Mac-free**.
+
+**Update (2026-12-30): the live site now advertises a newer cross-platform
+installer.** <https://ios-on-switch.brunostjohn.com/installation> says:
+*"Install iPadOS 27 or 17 onto an existing hekate microSD card from macOS,
+Windows, or Linux"* with download buttons for macOS universal `.app.zip`,
+Windows x64/ARM64 `.exe` and Linux x86_64/ARM64 `.AppImage`. All five links
+currently return **404** because the repo has no releases. PR #2's branch
+contains the corresponding Rust rewrite: `install/apfs_format`,
+`install/apfs_seal`, `install/apfs_write`, `install/partition`, `install/disk`
+and `install/installer` (604 `.rs` files under `install/`), implementing APFS
+formatting/sealing/writing natively instead of shelling out to macOS tools
+(macOS commands remain only in cross-check tests such as
+`install/apfs_seal/seal_fixture_test.sh`). So the upstream author is already
+porting away from the Mac — the binaries just aren't released yet.
 
 ## Options, ranked by effort
 

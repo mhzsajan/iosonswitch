@@ -6,6 +6,22 @@ without owning a Mac, and eventually without a Mac at all in the process.
 This file records **what we verified in upstream source** and a concrete plan.
 It is a work plan, not a finished port.
 
+## Measured findings on this Ubuntu 26.04 PC (2026-12-30)
+
+Tested on the Ubuntu PC (4 cores, 15 GB RAM):
+
+| Test | Result |
+|---|---|
+| Bazelisk (Linux amd64, 7.46 MB from GitHub releases) | ✅ runs; downloads Bazel per `.bazelversion` (9.3.1) |
+| `bazelisk query //install:image` | ✅ prints `//install:image`, exit 0 — all packages load on Linux |
+| `bazelisk build --nobuild //:image_dry_run //:boot //:kernel //:gpu //:image` | ⚠️ loaded 336 packages, configured 30,171 targets, then spent >10 minutes fetching external repos and was interrupted (605 s). Log showed repo rules running: `+fairplay+fairplay_android`, `+ipsw+ipsw_21H461_os_files`, `rules_python++python+python_3_13_aarch64-apple-darwin` (it tries to fetch macOS-targeted toolchains and IPSW-derived repos) |
+| `tools/install/host.py:check_tools()` | ❌ hard-fails on Linux: requires `diskutil`, `hdiutil`, `ditto`, `cp`, `fsck_apfs`, `newfs_apfs`, `mkbom`, `sw_vers`, `sync`. Called even for `--dry-run` (`tools/install/image.py:249`) |
+| Ubuntu 26.04 apt APFS tooling | ✅ available: `apfsprogs 0.2.1-4` (`mkfs.apfs`/`fsck.apfs`), `apfs-dkms` (experimental write), `libfsapfs-utils`, `python3-fsapfs` |
+| Xcode pin bypass | `SWITCH_ALLOW_UNPINNED_XCODE=1` env var in `bazel/host/xcode.bzl` allows a different Xcode (prints a warning) — still needs macOS + Xcode with iPhoneOS SDK |
+| Apple's cryptex sealer | ❌ macOS-only proprietary binary: `/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs_prepare_cryptex` (used by `tools/install/cryptex.py:26`, called at line ~219). Also uses `lsbom`/`mkbom` |
+| GitHub-hosted `xcode-27` runner | ✅ public, free for public repos (GA 2026-10-15). macOS 27.0.1 image includes **Xcode 27.2 (27B52)** at `/Applications/Xcode_27.2.app` (exact pin) + bazelisk 1.31.0 preinstalled. ⚠️ Specs: 3-core M1, 7 GB RAM, **14 GB SSD** — upstream says ~35 GB free is needed, so disk is the open question (maybe free space by deleting unused SDKs, or use `xcode-27-xlarge` paid runner) |
+| GitHub `macos-26-arm64` runner | Xcode 26.6 default / 26.x only — not the 27.2 pin (would need `SWITCH_ALLOW_UNPINNED_XCODE=1`) |
+
 ## Why upstream needs a Mac
 
 Upstream's own
@@ -92,12 +108,18 @@ image build Mac-free**.
 We cannot redistribute Apple's iPadOS code, so each user must download the IPSW
 themselves. But the *build machine* does not have to be a physical Mac.
 
-- **GitHub Actions macOS runner:** run `bazelisk run //:image` on a
-  GitHub-hosted macOS runner (or your own `macos` job) and download the
-  `out/sd` artifact. Pros: legal (GitHub's runners ship Apple SDK), no purchase.
-  Cons: hosted runners may not have **Xcode 27.2 / build 27B52** pinned in
-  `bazel/host/xcode.bzl`; runner disk (~14 GB free on macOS runners) may be
-  tight for a 35 GB build. Needs testing.
+- **GitHub Actions `runs-on: xcode-27` (public, free for public repos):**
+  this image is macOS 27.0.1 with **Xcode 27.2 (27B52)** preinstalled at
+  `/Applications/Xcode_27.2.app` — an exact match for `bazel/host/xcode.bzl` —
+  plus bazelisk 1.31.0. Run `bazelisk run //:image` and upload `out/sd` as an
+  artifact. **Open risk:** the standard runner has only 14 GB SSD while
+  upstream asks for ~35 GB free; needs testing (possible mitigations: delete
+  unused SDKs/tools on the runner, or use the paid `xcode-27-xlarge`).
+  Also the build requires sudo once for file owners inside the image (runner
+  has passwordless sudo).
+- **GitHub-hosted macOS 26 runner (`macos-26`):** has Xcode 26.6 default
+  only; would need `SWITCH_ALLOW_UNPINNED_XCODE=1` and may hit API/header
+  differences. Not preferred.
 - **macOS VM on the Ubuntu PC (QEMU):** e.g. OSX-KVM style. Heavy, slow, and
   Apple's license restricts macOS virtualisation to Apple hardware.
 - **Borrow the MacBook once:** build the image, copy `out/sd` to the card. This

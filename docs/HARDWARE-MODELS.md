@@ -138,10 +138,15 @@ Code to look at:
      `bootwait=0` disables the wait/logo; holding **VOL-** at injection still
      enters the menu.
 
-**Conclusion for a console with a broken display:** not usable for this yet.
-Fix/replace the OLED panel, or use a working Switch (V2/Lite requires the
-porting work above). The autoboot + direct path is still useful later as a
-headless install option.
+**Conclusion for a console with a broken display:** the iPadOS dock/HDMI path
+*exists in the kernel* (`drivers/SwitchDisplayPort/`,
+see [HDMI-OUTPUT.md](HDMI-OUTPUT.md)) but upstream marks OLED dock/TV
+acceptance as **pending**, so it may work.
+- First get a **working OLED** to test the dock output normally.
+- If dock output works, the broken-panel OLED *can* be used: write the image
+  with `--direct` from the Mac and auto-boot the iOS entry with hekate
+  autoboot (above) — no hekate menu needed.
+- hekate itself still won't show on TV; only iPadOS is expected to.
 
 ## Reference sources
 

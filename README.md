@@ -20,6 +20,7 @@ an investigation into **removing the Mac + Switch-OLED-only restrictions**.
 | Switch V2 (Mariko) | 🚧 Planned — see [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md) |
 | Switch Lite | 🚧 Planned — see [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md) |
 | Building without a Mac | 🚧 Planned — see [docs/MAC-FREE.md](docs/MAC-FREE.md) |
+| Dock/TV (HDMI) output | 🧪 Driver exists (`drivers/SwitchDisplayPort`), upstream pending — see [docs/HDMI-OUTPUT.md](docs/HDMI-OUTPUT.md) |
 | Prepped hardware | Switch OLED + V2 + Lite (modded), 128 GB SanDisk A1 microSD cards |
 
 ## Start here
@@ -30,6 +31,8 @@ an investigation into **removing the Mac + Switch-OLED-only restrictions**.
   [docs/HARDWARE-MODELS.md](docs/HARDWARE-MODELS.md)
 - **Why it needs a Mac, and how to remove that:**
   [docs/MAC-FREE.md](docs/MAC-FREE.md)
+- **Dock / HDMI output (TV) status & plan:**
+  [docs/HDMI-OUTPUT.md](docs/HDMI-OUTPUT.md)
 - **Upstream findings (PRs, CI, pinned inputs):**
   [docs/UPSTREAM-NOTES.md](docs/UPSTREAM-NOTES.md)
 
@@ -74,6 +77,7 @@ README.md                   this file
 docs/INSTALL.md             reworked step-by-step install guide
 docs/HARDWARE-MODELS.md     OLED / V2 / Lite differences & code map
 docs/MAC-FREE.md            Mac-only dependencies & Linux/CI porting plan
+docs/HDMI-OUTPUT.md         dock/TV (DisplayPort) output status & plan
 docs/UPSTREAM-NOTES.md      upstream PRs, CI, pins, credits
 LICENSE                       MIT for this repo's docs; upstream is GPL-2.0
 ```
@@ -87,6 +91,7 @@ LICENSE                       MIT for this repo's docs; upstream is GPL-2.0
 - [ ] Mac-free build route (GitHub Actions macOS runner first; Linux port later)
 - [ ] V2 (Mariko) display/buttons support
 - [ ] Switch Lite display/buttons support (no Joy-Con rails, smaller battery)
+- [ ] Test dock/TV output on the existing `SwitchDisplayPort` driver, then on the broken-panel OLED via `--direct` + hekate autoboot
 
 ## Credits
 

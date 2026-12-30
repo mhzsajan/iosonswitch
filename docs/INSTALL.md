@@ -211,7 +211,7 @@ The installer never touches anything else on the card.
 | Black screen / no iOS entry in hekate | Check `bootloader/ini/ios.ini` exists on the card and `switchroot/ios/` is present |
 | Everything is slow the first minute | Expected on first boot; later boots are faster (JS has no JIT on this hardware) |
 | Repartitioned the card later | The image is built for the exact partition size — rebuild and reinstall |
-| Broken screen — can I use the TV via the dock? | **No.** hekate has no dock/HDMI output, and iPadOS has no TV output yet (see [HARDWARE-MODELS.md](HARDWARE-MODELS.md#broken-display--tv-output-docked--can-we-install-blind)). You can bypass hekate's menus with `--direct` + hekate autoboot, but you still cannot see iPadOS on a broken panel |
+| Broken screen — can I use the TV via the dock? | hekate has **no** dock/HDMI output (menu is invisible on a broken panel), but the iPadOS kernel already has a `SwitchDisplayPort` dock-output driver whose hardware acceptance is still **pending** upstream. Workaround for no menu: `--direct` install from the Mac + hekate autoboot. See [HDMI-OUTPUT.md](HDMI-OUTPUT.md) and [HARDWARE-MODELS.md](HARDWARE-MODELS.md#broken-display--tv-output-docked--can-we-install-blind) |
 
 For everything the project can and cannot do, see upstream's
 [what-works](https://github.com/brunostjohn/ios-on-switch-lmao/blob/main/docs/what-works.mdx).

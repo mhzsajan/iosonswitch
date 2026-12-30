@@ -101,6 +101,48 @@ Code to look at:
 2. **Lite last** (5.5″ LCD, no rails, built-in controls): V2 work plus input
    and dot-pitch changes.
 
+## Broken display / TV output (docked) — can we install blind?
+
+**No TV output in hekate and no TV output in iPadOS (yet).**
+
+- **hekate is undocked-only.** hekate does not do docked/HDMI output;
+  requesting it is a known long-standing "won't do" item
+  ([CTCaer/hekate#698](https://github.com/CTCaer/hekate/issues/698),
+  [CTCaer/hekate#734](https://github.com/CTCaer/hekate/issues/734)) because docked mode
+  is implemented by the OS that isn't running yet. A Switch with a dead panel
+  cannot use hekate's menus even in the official dock.
+- **Upstream iPadOS doesn't support TV output through the dock either.**
+  `docs/what-works.mdx` lists "TV output through the dock" under *Not yet*.
+  So with a broken panel, even a correctly installed iPadOS would be invisible.
+- You **can** avoid the hekate menus entirely if you want to prepare the card
+  from a Mac (this does not fix the invisible-screen problem):
+  1. Write the image directly to the card's iOS partition from the Mac (does
+     what `install-ios.bin` does, so no Switch installer step):
+     ```sh
+     bazelisk run //:image --                 # build out/sd first
+     bazelisk run //:image_to_card -- diskN --direct            # dry run
+     bazelisk run //:image_to_card -- diskN --direct --yes      # write
+     ```
+     (`tools/install/direct.py`; retypes the GPT entry, writes the container,
+     fits with `apfs_tool`, runs `fsck_apfs`)
+  2. Make hekate auto-boot the iOS entry. In `bootloader/hekate_ipl.ini`:
+     ```ini
+     [config]
+     autoboot=1
+     autoboot_list=1
+     bootwait=0
+     ```
+     `autoboot_list=1` reads the entry number from `bootloader/ini/` (ASCII
+     ordered); `ios.ini` holds one entry `[iOS]`, so `autoboot=1` picks it
+     (per hekate's README: `autoboot=0` disables, `#` = boot entry number).
+     `bootwait=0` disables the wait/logo; holding **VOL-** at injection still
+     enters the menu.
+
+**Conclusion for a console with a broken display:** not usable for this yet.
+Fix/replace the OLED panel, or use a working Switch (V2/Lite requires the
+porting work above). The autoboot + direct path is still useful later as a
+headless install option.
+
 ## Reference sources
 
 - [switchroot L4T](https://gitlab.com/switchroot) and
